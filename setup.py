@@ -21,7 +21,6 @@ setup(
         'webdataset',
         'dill',
         'pandas',
-        'chumpy @ git+https://github.com/mattloper/chumpy',
     ],
     extras_require={
         'all': [

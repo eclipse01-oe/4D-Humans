@@ -4,15 +4,32 @@ from .discriminator import Discriminator
 
 from ..utils.download import cache_url
 from ..configs import CACHE_DIR_4DHUMANS
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def download_models(folder=CACHE_DIR_4DHUMANS):
-    """Download checkpoints and files for running inference.
-    """
+    """Download checkpoints and files for running inference."""
     import os
+
     os.makedirs(folder, exist_ok=True)
+
+    checkpoint = os.path.join(
+        folder,
+        "logs/train/multiruns/hmr2/0/checkpoints/epoch=35-step=1000000.ckpt",
+    )
+
+    # If the checkpoint already exists, everything has already been extracted.
+    if os.path.exists(checkpoint):
+        print("HMR2 assets already exist.")
+        return
+
     download_files = {
-        "hmr2_data.tar.gz"      : ["https://www.cs.utexas.edu/~pavlakos/4dhumans/hmr2_data.tar.gz", folder],
+        "hmr2_data.tar.gz": [
+            "https://www.cs.utexas.edu/~pavlakos/4dhumans/hmr2_data.tar.gz",
+            folder,
+        ],
     }
 
     for file_name, url in download_files.items():
@@ -30,15 +47,19 @@ def download_models(folder=CACHE_DIR_4DHUMANS):
 
 def check_smpl_exists():
     import os
-    candidates = [
-        f'{CACHE_DIR_4DHUMANS}/data/smpl/SMPL_NEUTRAL.pkl',
-        f'data/basicModel_neutral_lbs_10_207_0_v1.0.0.pkl',
-    ]
-    candidates_exist = [os.path.exists(c) for c in candidates]
-    if not any(candidates_exist):
-        raise FileNotFoundError(f"SMPL model not found. Please download it from https://smplify.is.tue.mpg.de/ and place it at {candidates[1]}")
 
-    # Code edxpects SMPL model at CACHE_DIR_4DHUMANS/data/smpl/SMPL_NEUTRAL.pkl. Copy there if needed
+    candidates = [
+        f"{CACHE_DIR_4DHUMANS}/data/smpl/SMPL_NEUTRAL.pkl",
+        str(REPO_ROOT / "data" / "basicModel_neutral_lbs_10_207_0_v1.0.0.pkl"),
+    ]
+
+    candidates_exist = [os.path.exists(c) for c in candidates]
+
+    if not any(candidates_exist):
+        raise FileNotFoundError(
+            f"SMPL model not found. Please download it from https://smplify.is.tue.mpg.de/ and place it at {candidates[1]}"
+        )
+
     if (not candidates_exist[0]) and candidates_exist[1]:
         convert_pkl(candidates[1], candidates[0])
 
@@ -81,5 +102,10 @@ def load_hmr2(checkpoint_path=DEFAULT_CHECKPOINT):
     # Ensure SMPL model exists
     check_smpl_exists()
 
-    model = HMR2.load_from_checkpoint(checkpoint_path, strict=False, cfg=model_cfg)
+    model = HMR2.load_from_checkpoint(
+        checkpoint_path,
+        strict=False,
+        cfg=model_cfg,
+        weights_only=False,
+    )
     return model, model_cfg

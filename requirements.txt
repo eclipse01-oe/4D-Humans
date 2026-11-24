@@ -1,0 +1,18 @@
+pytorch-lightning
+# smplx==0.1.28
+pyrender
+opencv-python
+yacs
+scikit-image
+einops
+timm
+dill
+pandas
+rich
+hydra-core
+hydra-submitit-launcher
+hydra-colorlog
+pyrootutils
+webdataset
+omegaconf>=2.2
+hydra-core>=1.2

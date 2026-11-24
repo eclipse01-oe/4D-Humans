@@ -1,10 +1,10 @@
 import os
 from typing import Dict
 from yacs.config import CfgNode as CN
+from pathlib import Path
 
-CACHE_DIR = os.path.join(os.environ.get("HOME"), ".cache")
-CACHE_DIR_4DHUMANS = os.path.join(CACHE_DIR, "4DHumans")
-
+# backend/models/hmr2
+CACHE_DIR_4DHUMANS = str(Path(__file__).resolve().parents[2])
 def to_lower(x: Dict) -> Dict:
     """
     Convert all dictionary keys to lowercase

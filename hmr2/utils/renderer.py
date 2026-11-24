@@ -271,10 +271,10 @@ class Renderer:
         renderer = pyrender.OffscreenRenderer(viewport_width=render_res[0],
                                               viewport_height=render_res[1],
                                               point_size=1.0)
-        # material = pyrender.MetallicRoughnessMaterial(
-        #     metallicFactor=0.0,
-        #     alphaMode='OPAQUE',
-        #     baseColorFactor=(*mesh_base_color, 1.0))
+        material = pyrender.MetallicRoughnessMaterial(
+            metallicFactor=0.0,
+            alphaMode='OPAQUE',
+            baseColorFactor=(*mesh_base_color, 1.0))
 
         if cam_t is not None:
             camera_translation = cam_t.copy()
@@ -283,8 +283,7 @@ class Renderer:
             camera_translation = np.array([0, 0, camera_z * self.focal_length/render_res[1]])
 
         mesh = self.vertices_to_trimesh(vertices, camera_translation, mesh_base_color, rot_axis, rot_angle)
-        mesh = pyrender.Mesh.from_trimesh(mesh)
-        # mesh = pyrender.Mesh.from_trimesh(mesh, material=material)
+        mesh = pyrender.Mesh.from_trimesh(mesh, material=material)
 
         scene = pyrender.Scene(bg_color=[*scene_bg_color, 0.0],
                                ambient_light=(0.3, 0.3, 0.3))
